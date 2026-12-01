@@ -44,7 +44,7 @@ export default function GameScreen() {
   const botCount = Math.min(5, Math.max(1, parseInt(params.bots, 10) || 3)); // always 1..5
 
   const { state, error, saveStatus, humanOut, human, play, draw, nextRound, restart } = useGame(playerName, botCount);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
 
   const [jackToPlay, setJackToPlay] = useState(null); // card waiting for a suit choice
   const [confirm, setConfirm] = useState(null); // 'quit' | 'restart' | null
@@ -96,7 +96,8 @@ export default function GameScreen() {
   };
 
   // ---- Sizes that adapt to the phone width (responsive) ----
-  const cardW = Math.max(52, Math.min(80, width / 5.6));
+  // Card size follows the screen width AND height, so short/wide screens don't overlap.
+  const cardW = Math.max(40, Math.min(80, width / 5.6, height / 11));
   const handArea = width - 24;
   const n = hand.length;
   const natural = n * cardW + (n - 1) * 6;
@@ -239,6 +240,7 @@ export default function GameScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0 }} // don't stretch: leave the space to the table in the middle
           contentContainerStyle={[styles.hand, { minWidth: width }]}
         >
           {hand.map((card, i) => {
